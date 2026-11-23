@@ -5,10 +5,10 @@
         <!-- container body -->
         <!-- ########################################################################################## -->
 
-        <h1><?php echo $newsItem['title']; ?></a></h1>
-        <p><?php echo $newsItem['author_name']; ?></p>
-        <span><?php echo $newsItem['date']; ?></span>
-        <p><?php echo $newsItem['content']; ?></p>
+        <h1><?= e($newsItem['title']) ?></a></h1>
+        <p><?= e($newsItem['author_name']) ?></p>
+        <span><?= e($newsItem['date']) ?></span>
+        <p><?= nl2br(e($newsItem['content'])) ?></p>
 
         <div id="comments" >
             <h2>Комментарии:</h2>
@@ -21,12 +21,12 @@
                     <article>
                         <header>
                             <address>
-                                Аффтор: <span><?php echo $comment['author'] ?></span>
+                                Аффтор: <span><?= e($comment['author']) ?></span>
                             </address>
-                            <time><?php echo $comment['date'] ?></time>
+                            <time><?= e($comment['date']) ?></time>
                         </header>
                         <div class="comcont">
-                            <p><?php echo $comment['comment_text'] ?></p>
+                            <p><?= nl2br(e($comment['comment_text'])) ?></p>
                         </div>
                     </article>
                 </li>

@@ -27,4 +27,9 @@ status=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -d name=Smoke -
 [ "$status" = "303 $BASE_URL/news/view/1#comments" ] || fail "POST comment answered '$status', expected a redirect to the article"
 expect /news/view/1 "$marker"
 
+# Stored XSS: markup in a comment must come back escaped.
+status=$(curl -sS -o /dev/null -w '%{http_code}' -d name=Smoke -d email=smoke@example.com -d url= \
+    --data-urlencode "comment=<script>alert('$marker')</script>" -d submit=1 "$BASE_URL/news/view/1") || fail 'POST comment'
+expect /news/view/1 "&lt;script&gt;alert(&#039;$marker&#039;)&lt;/script&gt;"
+
 echo "Smoke test passed: $BASE_URL"

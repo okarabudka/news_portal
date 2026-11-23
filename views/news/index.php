@@ -12,16 +12,16 @@
                     <article>
                         <header>
                             <address>
-                                <h1><a href="/news/view/<?php echo $newsItem['id']; ?>"><?php echo $newsItem['title']; ?></a></h1>
-                                Аффтор: <a href="#"><?php echo $newsItem['author_name']; ?></a>
+                                <h1><a href="/news/view/<?= e($newsItem['id']) ?>"><?= e($newsItem['title']) ?></a></h1>
+                                Аффтор: <a href="#"><?= e($newsItem['author_name']) ?></a>
                             </address>
-                            <time ><?php echo $newsItem['date']; ?></time>
+                            <time ><?= e($newsItem['date']) ?></time>
                         </header>
                         <div class="comcont">
-                            <p><?php echo $newsItem['short_content']; ?></p>
+                            <p><?= e($newsItem['short_content']) ?></p>
                         </div>
-                        <p class="nospace"><a href="/news/view/<?php echo $newsItem['id']; ?>">Читать далее &raquo;</a></p>
-                        <p class="nospace"><a href="/news/delete/<?php echo $newsItem['id']; ?>">Удалить новость</a></p>
+                        <p class="nospace"><a href="/news/view/<?= e($newsItem['id']) ?>">Читать далее &raquo;</a></p>
+                        <p class="nospace"><a href="/news/delete/<?= e($newsItem['id']) ?>">Удалить новость</a></p>
                     </article>
                 </li>
             </ul>
