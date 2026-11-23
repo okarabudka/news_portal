@@ -40,7 +40,7 @@ class NewsController
                 $options['comment_text'] = $_POST['comment'];
 
                 // Флаг ошибок в форме
-                $errors = false;
+                $errors = array();
 
                 // При необходимости можно валидировать значения нужным образом
                 if (!isset($options['author']) || empty($options['author'])) {
@@ -52,14 +52,11 @@ class NewsController
                 }
 
                 if ($errors == false) {
-                    // Если ошибок нет
-                    // Добавляем новый товар
-                    $id = Comments::createComment($options, $id);
-                    echo 'sfghsdfgfg';
-                    echo 'sfghsdfgfg';
+                    Comments::createComment($options, $id);
 
-                    // Перенаправляем пользователя на главную страницу
-                    header("Location: /");
+                    // Post/Redirect/Get: back to the article, so a reload does not post the comment twice.
+                    header("Location: /news/view/$id#comments", true, 303);
+                    exit;
                 }
             }
 
@@ -84,7 +81,7 @@ class NewsController
 
 
             // Флаг ошибок в форме
-            $errors = false;
+            $errors = array();
 
             // При необходимости можно валидировать значения нужным образом
             if (!isset($options['title']) || empty($options['title'])) {
@@ -104,12 +101,10 @@ class NewsController
             }
 
             if ($errors == false) {
-                // Если ошибок нет
-                // Добавляем новый товар
                 $id = News::createNews($options);
 
-                // Перенаправляем пользователя на главную страницу
-                header("Location: / ");
+                header("Location: /news/view/$id", true, 303);
+                exit;
             }
         }
 
@@ -127,8 +122,8 @@ class NewsController
             // Удаляем товар
             News::deleteNewsById($id);
 
-            // Перенаправляем пользователя на главную страницу
-            header("Location: / ");
+            header("Location: /", true, 303);
+            exit;
         }
 
         // Подключаем вид

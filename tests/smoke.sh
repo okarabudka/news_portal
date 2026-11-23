@@ -22,8 +22,9 @@ status=$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/no/such/page")
 [ "$status" = 404 ] || fail "unknown page returns $status, expected 404"
 
 marker="Smoke comment $(date +%s%N)"
-curl -sS -o /dev/null -d name=Smoke -d email=smoke@example.com -d url= \
-    --data-urlencode "comment=$marker" -d submit=1 "$BASE_URL/news/view/1" || fail 'POST comment'
+status=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -d name=Smoke -d email=smoke@example.com -d url= \
+    --data-urlencode "comment=$marker" -d submit=1 "$BASE_URL/news/view/1") || fail 'POST comment'
+[ "$status" = "303 $BASE_URL/news/view/1#comments" ] || fail "POST comment answered '$status', expected a redirect to the article"
 expect /news/view/1 "$marker"
 
 echo "Smoke test passed: $BASE_URL"
