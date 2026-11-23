@@ -5,7 +5,7 @@ SHELL := /bin/bash
 
 COMPOSE := docker compose
 
-.PHONY: help env up down clean logs sh
+.PHONY: help env up down clean logs sh smoke
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-8s\033[0m %s\n", $$1, $$2}'
@@ -28,3 +28,6 @@ logs: ## Follow the container logs
 
 sh: ## Open a shell in the app container
 	$(COMPOSE) exec app bash
+
+smoke: ## Run the HTTP smoke test against the running stack
+	HTTP_PORT=$$(sed -n 's/^HTTP_PORT=//p' .env) tests/smoke.sh
