@@ -1,22 +1,18 @@
-<?php include ROOT . '/views/layouts/header.php'; ?>
-
-<div class="wrapper row3">
-    <main id="container" class="clear">
-        <!-- container body -->
-        <!-- ########################################################################################## -->
-
-        <div id="comments" >
+<?php
+/** @var list<string> $errors */
+?>
+        <div id="comments">
             <h2>Add news</h2>
 
-            <?php if (isset($errors) && is_array($errors)): ?>
-                <ul>
-                    <?php foreach ($errors as $error): ?>
-                        <li> - <?= e($error) ?></li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
+<?php if ($errors !== []): ?>
+            <ul>
+<?php foreach ($errors as $error): ?>
+                <li><?= e($error) ?></li>
+<?php endforeach; ?>
+            </ul>
+<?php endif; ?>
 
-            <form action="#" method="post">
+            <form action="/news/create/new" method="post">
                 <div class="one_third first">
                     <label for="author_name">Author <span>*</span></label>
                     <input type="text" name="author_name" id="author_name" value="" size="22">
@@ -34,16 +30,7 @@
                     <textarea name="content" id="content" cols="25" rows="10"></textarea>
                 </div>
                 <div>
-                    <input name="submit" type="submit" value="Publish">
-                    &nbsp;
-                    <!--                    <input name="reset" type="reset" value="Reset Form">-->
+                    <input type="submit" value="Publish">
                 </div>
             </form>
         </div>
-        <!-- ########################################################################################## -->
-        <!-- / container body -->
-        <div class="clear"></div>
-    </main>
-</div>
-
-<?php include ROOT . '/views/layouts/footer.php'; ?>

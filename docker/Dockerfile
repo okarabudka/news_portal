@@ -7,6 +7,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && docker-php-ext-install pdo_mysql
 
+COPY php.ini /usr/local/etc/php/conf.d/zz-app.ini
+
 # Composer runs as the host user (see Makefile), so it needs a writable home.
 ENV COMPOSER_HOME=/tmp/composer
 

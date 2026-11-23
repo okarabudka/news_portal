@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Okarabudka\NewsPortal\Controller;
 
 use Okarabudka\NewsPortal\Comment\CommentRepository;
+use Okarabudka\NewsPortal\Http\Request;
+use Okarabudka\NewsPortal\Http\Response;
+use Okarabudka\NewsPortal\News\News;
 use Okarabudka\NewsPortal\News\NewsRepository;
+use Okarabudka\NewsPortal\View\View;
 
 final readonly class NewsController
 {
@@ -14,116 +18,121 @@ final readonly class NewsController
     public function __construct(
         private NewsRepository $news,
         private CommentRepository $comments,
+        private View $view,
     ) {}
 
-    public function actionIndex(): void
+    public function index(): Response
     {
-        $news = $this->news->latest(self::NEWS_PER_PAGE);
-
-        require ROOT . '/views/news/index.php';
+        return new Response($this->view->render('news/index', [
+            'news' => $this->news->latest(self::NEWS_PER_PAGE),
+        ]));
     }
 
-    public function actionView(int $id): void
+    public function show(int $id): Response
     {
         $newsItem = $this->news->find($id);
         if ($newsItem === null) {
-            $this->notFound();
-
-            return;
+            return $this->notFound();
         }
 
-        $commentsList = $this->comments->forNews($id);
+        return $this->renderArticle($newsItem);
+    }
+
+    public function addComment(Request $request, int $id): Response
+    {
+        $newsItem = $this->news->find($id);
+        if ($newsItem === null) {
+            return $this->notFound();
+        }
+
+        $fields = [
+            'author' => $request->post('name'),
+            'author_mail' => $request->post('email'),
+            'author_website' => $request->post('url'),
+            'comment_text' => $request->post('comment'),
+        ];
+
         $errors = [];
-
-        if (isset($_POST['submit'])) {
-            $options = [
-                'author' => $this->postedString('name'),
-                'author_mail' => $this->postedString('email'),
-                'author_website' => $this->postedString('url'),
-                'comment_text' => $this->postedString('comment'),
-            ];
-
-            if ($options['author'] === '') {
-                $errors[] = 'Enter your name.';
-            }
-
-            if ($options['author_mail'] === '') {
-                $errors[] = 'Enter your email.';
-            }
-
-            if ($errors === []) {
-                $this->comments->add($id, $options);
-
-                // Post/Redirect/Get: back to the article, so a reload does not post the comment twice.
-                header("Location: /news/view/$id#comments", true, 303);
-                exit;
-            }
+        if ($fields['author'] === '') {
+            $errors[] = 'Enter your name.';
+        }
+        if ($fields['author_mail'] === '') {
+            $errors[] = 'Enter your email.';
         }
 
-        require ROOT . '/views/news/view.php';
+        if ($errors !== []) {
+            return $this->renderArticle($newsItem, 422);
+        }
+
+        $this->comments->add($id, $fields);
+
+        return Response::redirect("/news/view/$id#comments");
     }
 
-    public function actionCreate(): void
+    public function createForm(): Response
     {
+        return new Response($this->view->render('news/create', ['errors' => []], 'Add news'));
+    }
+
+    public function create(Request $request): Response
+    {
+        $fields = [
+            'title' => $request->post('title'),
+            'short_content' => $request->post('short_content'),
+            'content' => $request->post('content'),
+            'author_name' => $request->post('author_name'),
+        ];
+
         $errors = [];
-
-        if (isset($_POST['submit'])) {
-            $options = [
-                'title' => $this->postedString('title'),
-                'short_content' => $this->postedString('short_content'),
-                'content' => $this->postedString('content'),
-                'author_name' => $this->postedString('author_name'),
-            ];
-
-            if ($options['title'] === '') {
-                $errors[] = 'Enter a title.';
-            }
-
-            if ($options['short_content'] === '') {
-                $errors[] = 'Enter a summary.';
-            }
-
-            if ($options['content'] === '') {
-                $errors[] = 'Enter the text.';
-            }
-
-            if ($options['author_name'] === '') {
-                $errors[] = 'Enter the author name.';
-            }
-
-            if ($errors === []) {
-                $id = $this->news->add($options);
-
-                header("Location: /news/view/$id", true, 303);
-                exit;
-            }
+        if ($fields['title'] === '') {
+            $errors[] = 'Enter a title.';
+        }
+        if ($fields['short_content'] === '') {
+            $errors[] = 'Enter a summary.';
+        }
+        if ($fields['content'] === '') {
+            $errors[] = 'Enter the text.';
+        }
+        if ($fields['author_name'] === '') {
+            $errors[] = 'Enter the author name.';
         }
 
-        require ROOT . '/views/news/create.php';
-    }
-
-    public function actionDelete(int $id): void
-    {
-        if (isset($_POST['submit'])) {
-            $this->news->delete($id);
-
-            header('Location: /', true, 303);
-            exit;
+        if ($errors !== []) {
+            return new Response($this->view->render('news/create', ['errors' => $errors], 'Add news'), 422);
         }
 
-        require ROOT . '/views/news/delete.php';
+        $id = $this->news->add($fields);
+
+        return Response::redirect("/news/view/$id");
     }
 
-    private function postedString(string $name): string
+    public function deleteForm(int $id): Response
     {
-        $value = $_POST[$name] ?? '';
+        $newsItem = $this->news->find($id);
+        if ($newsItem === null) {
+            return $this->notFound();
+        }
 
-        return is_string($value) ? trim($value) : '';
+        return new Response($this->view->render('news/delete', ['newsItem' => $newsItem], 'Delete news'));
     }
 
-    private function notFound(): void
+    public function delete(int $id): Response
     {
-        http_response_code(404);
-        echo 'News not found';
+        $this->news->delete($id);
+
+        return Response::redirect('/');
+    }
+
+    private function renderArticle(News $newsItem, int $status = 200): Response
+    {
+        return new Response($this->view->render('news/show', [
+            'newsItem' => $newsItem,
+            'comments' => $this->comments->forNews($newsItem->id),
+        ], $newsItem->title), $status);
+    }
+
+    private function notFound(): Response
+    {
+        return new Response($this->view->render('error', ['message' => 'This news item does not exist.'], 'Not found'), 404);
     }
 }

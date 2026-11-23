@@ -1,24 +1,12 @@
-<?php include ROOT . '/views/layouts/header.php'; ?>
+<?php
+/** @var Okarabudka\NewsPortal\News\News $newsItem */
+?>
+        <div id="comments">
+            <h2>Delete news</h2>
+            <p>Do you really want to delete &ldquo;<?= e($newsItem->title) ?>&rdquo; and its comments?</p>
 
-<div class="wrapper row3">
-    <main id="container" class="clear">
-        <!-- container body -->
-        <!-- ########################################################################################## -->
-
-        <div id="comments" >
-            <h4>Delete news #<?= e($id) ?></h4>
-
-
-            <p>Do you really want to delete this news item and its comments?</p>
-
-            <form method="post">
-                <input type="submit" name="submit" value="Delete" />
+            <form action="/news/delete/<?= $newsItem->id ?>" method="post">
+                <input type="submit" value="Delete">
+                <a href="/news/view/<?= $newsItem->id ?>">Cancel</a>
             </form>
         </div>
-        <!-- ########################################################################################## -->
-        <!-- / container body -->
-        <div class="clear"></div>
-    </main>
-</div>
-
-<?php include ROOT . '/views/layouts/footer.php'; ?>
