@@ -11,16 +11,22 @@ use RuntimeException;
  */
 final readonly class View
 {
-    public function __construct(private string $templateDir) {}
+    /**
+     * @param array<string, mixed> $shared variables available in every template and the layout
+     */
+    public function __construct(
+        private string $templateDir,
+        private array $shared = [],
+    ) {}
 
     /**
      * @param array<string, mixed> $params variables available in the template
      */
     public function render(string $template, array $params = [], string $title = 'News Portal'): string
     {
-        $content = $this->renderFile($template, $params);
+        $content = $this->renderFile($template, $params + $this->shared);
 
-        return $this->renderFile('layout', ['content' => $content, 'title' => $title]);
+        return $this->renderFile('layout', ['content' => $content, 'title' => $title] + $this->shared);
     }
 
     /**

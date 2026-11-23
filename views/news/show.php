@@ -4,6 +4,7 @@
  * @var list<Okarabudka\NewsPortal\Comment\Comment> $comments
  * @var Okarabudka\NewsPortal\Comment\CommentForm $form
  * @var array<string, string> $errors
+ * @var Okarabudka\NewsPortal\Security\CsrfToken $csrf
  */
 ?>
         <article>
@@ -39,6 +40,7 @@
             <p class="form-error">Please correct the marked fields.</p>
 <?php endif; ?>
             <form action="/news/view/<?= $newsItem->id ?>#write-comment" method="post">
+                <input type="hidden" name="<?= Okarabudka\NewsPortal\Security\CsrfToken::FIELD ?>" value="<?= e($csrf->value()) ?>">
                 <div class="one_third first">
                     <label for="name">Name <span>*</span></label>
                     <input type="text" name="name" id="name" value="<?= e($form->name) ?>" size="22" maxlength="100" required>

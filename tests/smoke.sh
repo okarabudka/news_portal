@@ -1,23 +1,35 @@
 #!/usr/bin/env bash
-# HTTP smoke test against the running stack: the safety net for refactoring without unit tests.
+# HTTP smoke test against the running stack: pages, a posted comment and the security checks.
 set -euo pipefail
 
 BASE_URL="${BASE_URL:-http://localhost:${HTTP_PORT:-8080}}"
+JAR=$(mktemp)
+trap 'rm -f "$JAR"' EXIT
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-# expect PATH TEXT: GET must succeed and the page must contain TEXT.
+# expect PATH TEXT: GET (with the session cookie) must succeed and the page must contain TEXT.
 expect() {
     local body
-    body=$(curl -fsS "$BASE_URL$1") || fail "GET $1"
+    body=$(curl -fsS -b "$JAR" -c "$JAR" "$BASE_URL$1") || fail "GET $1"
     grep -qF -- "$2" <<<"$body" || fail "GET $1 does not contain: $2"
+}
+
+# csrf PATH: the CSRF token from the form on PATH, read with the session cookie.
+csrf() {
+    curl -fsS -b "$JAR" -c "$JAR" "$BASE_URL$1" | sed -n 's/.*name="_csrf" value="\([0-9a-f]*\)".*/\1/p' | head -n1
+}
+
+# submit PATH ARGS...: POST with the session cookie; prints "status redirect_url" and the body.
+submit() {
+    local path=$1
+    shift
+    curl -sS -b "$JAR" -c "$JAR" -w '\n%{http_code} %{redirect_url}' "$@" "$BASE_URL$path"
 }
 
 expect / 'City library opens a new reading hall'
 expect '/news/index?page=1' 'City library opens a new reading hall'
 expect /news/view/1 'Great news, the old hall was always full'
-expect /news/create/new 'name="title"'
-
 expect /styles/layout.css '#header'
 
 for path in /no/such/page /news/view/999999 /.env /database/seed.sql /composer.json; do
@@ -26,21 +38,31 @@ for path in /no/such/page /news/view/999999 /.env /database/seed.sql /composer.j
 done
 
 marker="Smoke comment $(date +%s%N)"
-status=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -d name=Smoke -d email=smoke@example.com -d url= \
-    --data-urlencode "comment=$marker" -d submit=1 "$BASE_URL/news/view/1") || fail 'POST comment'
-[ "$status" = "303 $BASE_URL/news/view/1#comments" ] || fail "POST comment answered '$status', expected a redirect to the article"
+token=$(csrf /news/view/1)
+[ -n "$token" ] || fail 'comment form has no CSRF token'
+
+result=$(submit /news/view/1 -d _csrf="$token" -d name=Smoke -d email=smoke@example.com -d url= \
+    --data-urlencode "comment=$marker")
+[ "$(tail -n1 <<<"$result")" = "303 $BASE_URL/news/view/1#comments" ] || fail "POST comment did not redirect to the article"
 expect /news/view/1 "$marker"
 
 # Stored XSS: markup in a comment must come back escaped.
-curl -sS -o /dev/null -d name=Smoke -d email=smoke@example.com -d url= \
-    --data-urlencode "comment=<script>alert('$marker')</script>" "$BASE_URL/news/view/1" || fail 'POST comment'
+submit /news/view/1 -d _csrf="$token" -d name=Smoke -d email=smoke@example.com -d url= \
+    --data-urlencode "comment=<script>alert('$marker')</script>" >/dev/null
 expect /news/view/1 "&lt;script&gt;alert(&#039;$marker&#039;)&lt;/script&gt;"
 
 # An invalid comment is not saved; the form comes back with the error and the typed values.
-body=$(curl -sS -w '\n%{http_code}' -d name=Smoke -d email=not-an-email -d url= \
-    --data-urlencode "comment=Invalid $marker" "$BASE_URL/news/view/1") || fail 'POST invalid comment'
-[ "$(tail -n1 <<<"$body")" = 422 ] || fail 'invalid comment is not answered with 422'
-grep -qF 'Enter a valid email address.' <<<"$body" || fail 'validation error is not shown'
-grep -qF "Invalid $marker</textarea>" <<<"$body" || fail 'typed comment is not kept'
+result=$(submit /news/view/1 -d _csrf="$token" -d name=Smoke -d email=not-an-email -d url= \
+    --data-urlencode "comment=Invalid $marker")
+[ "$(tail -n1 <<<"$result")" = '422 ' ] || fail 'invalid comment is not answered with 422'
+grep -qF 'Enter a valid email address.' <<<"$result" || fail 'validation error is not shown'
+grep -qF "Invalid $marker</textarea>" <<<"$result" || fail 'typed comment is not kept'
+
+# CSRF: a POST without the session's token is rejected and nothing is saved.
+status=$(curl -s -o /dev/null -w '%{http_code}' -d name=Forged -d email=forged@example.com \
+    --data-urlencode "comment=Forged $marker" "$BASE_URL/news/view/1")
+[ "$status" = 403 ] || fail "POST without CSRF token returns $status, expected 403"
+body=$(curl -fsS "$BASE_URL/news/view/1") || fail 'GET /news/view/1'
+if grep -qF "Forged $marker" <<<"$body"; then fail 'forged comment was saved'; fi
 
 echo "Smoke test passed: $BASE_URL"

@@ -2,6 +2,7 @@
 /**
  * @var Okarabudka\NewsPortal\News\NewsForm $form
  * @var array<string, string> $errors
+ * @var Okarabudka\NewsPortal\Security\CsrfToken $csrf
  */
 ?>
         <div id="comments">
@@ -11,6 +12,7 @@
 <?php endif; ?>
 
             <form action="/news/create/new" method="post">
+                <input type="hidden" name="<?= Okarabudka\NewsPortal\Security\CsrfToken::FIELD ?>" value="<?= e($csrf->value()) ?>">
                 <div class="one_third first">
                     <label for="author_name">Author <span>*</span></label>
                     <input type="text" name="author_name" id="author_name" value="<?= e($form->authorName) ?>" size="22" maxlength="100" required>
