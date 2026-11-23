@@ -1,72 +1,48 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: User
- * Date: 10.02.2017
- * Time: 15:45
- */
+
+declare(strict_types=1);
 
 namespace Okarabudka\NewsPortal\Core;
 
 class Router
 {
-    private $routes;
+    /** @var array<string, string> */
+    private array $routes;
 
     public function __construct()
     {
-//        Подключаем и присваиваем свойтву класса файл с массивом правил для роутинга
-
-        $routesPath = ROOT.'/config/routes.php';
-        $this->routes = include($routesPath);
+        $this->routes = include ROOT . '/config/routes.php';
     }
 
-//            Получаем строку запроса
-
-    private function getURI()
+    private function getURI(): string
     {
         // Only the path takes part in routing; a query string must not change the matched route.
         return trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
     }
 
-    public function run()
+    public function run(): void
     {
         $uri = $this->getURI();
 
-//        Если имеются совпадения то определяем какой контроллер и экшн обрабатывают запрос
-
-        foreach($this->routes as $uri_pattern => $path){
-
+        foreach ($this->routes as $uriPattern => $path) {
             // Anchored: the empty home pattern used to match every URI.
-            if(preg_match("~^$uri_pattern$~", $uri)){
-
-//              Извлекаем внутренние параметры из маршрута
-
-                $internalRoute = preg_replace("~^$uri_pattern$~", $path, $uri);
-
-//                Определяем какой экшн и контроллер должен быть вызван
-
+            if (preg_match("~^$uriPattern$~", $uri)) {
+                $internalRoute = preg_replace("~^$uriPattern$~", $path, $uri);
                 $segments = explode('/', $internalRoute);
 
-                $controllerName = 'Okarabudka\\NewsPortal\\Controller\\' . ucfirst(array_shift($segments)). 'Controller';
-                $actionName = 'action' .ucfirst(array_shift($segments));
-                $params = $segments; //массив данных включающий в себя дополнительные параметры получаемые из адресной строки
+                $controllerName = 'Okarabudka\\NewsPortal\\Controller\\' . ucfirst(array_shift($segments)) . 'Controller';
+                $actionName = 'action' . ucfirst(array_shift($segments));
+                // Route parameters are numeric ids; strict types need them as int.
+                $params = array_map('intval', $segments);
 
-//                Создаем экземпляр класса-контроллера и вызываем соответствующий метод
+                $controller = new $controllerName();
+                $controller->$actionName(...$params);
 
-                    $controllerObj = new $controllerName;
-                    $method = call_user_func_array(array($controllerObj, $actionName), $params);
-
-//                Осуществляем проверку. Если метод класса уже вызван уже используется, то тогда мы выходим из цикла
-
-                if($method != null){
-                    return;
-                }
-
+                return;
             }
         }
 
         http_response_code(404);
         echo 'Page not found';
     }
-
 }

@@ -1,22 +1,12 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: User
- * Date: 10.02.2017
- * Time: 15:54
- */
 
-return array(
+declare(strict_types=1);
+
+// URI pattern => controller/action/parameters
+return [
     '' => 'news/index',
-
-    'news/create/new' => 'news/create/new',                  // Сoздание новой новости
-
-    'news/delete/([0-9]+)' => 'news/delete/$1',      // Удаление новой новости
-
-    'news/view/([0-9]+)' => 'news/view/$1',          //просмотр одной новости
-    'news/index' => 'news/index',                     //роут для главной страницы
-
-
-
-
-);
+    'news/index' => 'news/index',
+    'news/create/new' => 'news/create',
+    'news/delete/([0-9]+)' => 'news/delete/$1',
+    'news/view/([0-9]+)' => 'news/view/$1',
+];

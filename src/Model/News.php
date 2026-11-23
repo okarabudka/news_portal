@@ -1,11 +1,6 @@
 <?php
 
-/**
- * Created by PhpStorm.
- * User: User
- * Date: 11.02.2017
- * Time: 22:53
- */
+declare(strict_types=1);
 
 namespace Okarabudka\NewsPortal\Model;
 
@@ -14,91 +9,52 @@ use PDO;
 
 class News
 {
-
-//    Этот метод возвращает одну новость по ее id
-
-    public static function getNewsItemByID($id)
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function getNewsItemByID(int $id): ?array
     {
-        $id = intval($id);
+        $db = Db::getConnection();
+        $result = $db->prepare('SELECT * FROM news WHERE id = :id');
+        $result->bindValue(':id', $id, PDO::PARAM_INT);
+        $result->execute();
 
-        if ($id) {
+        $newsItem = $result->fetch(PDO::FETCH_ASSOC);
 
-            $db = Db::getConnection();
-            $result = $db->prepare('SELECT * FROM news WHERE id = :id');
-            $result->bindParam(':id', $id, PDO::PARAM_INT);
-            $result->execute();
-
-            $result->setFetchMode(PDO::FETCH_ASSOC);
-
-            $newsItem = $result->fetch();
-
-            return $newsItem;
-        }
-
+        return $newsItem === false ? null : $newsItem;
     }
 
-//    Этот метод возвращает все новости
-
-    public static function getAllNews()
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public static function getAllNews(): array
     {
-
         $db = Db::getConnection();
-        $allNews = array();
-
         $result = $db->query('SELECT id, title, date, author_name, short_content FROM news ORDER BY id ASC LIMIT 10');
 
-        $i = 0;
-        while($row = $result->fetch()){
-
-            $allNews[$i]['id'] = $row['id'];
-            $allNews[$i]['title'] = $row['title'];
-            $allNews[$i]['date'] = $row['date'];
-            $allNews[$i]['author_name'] = $row['author_name'];
-            $allNews[$i]['short_content'] = $row['short_content'];
-            $i++;
-        }
-
-        return$allNews;
-
+        return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public static function createNews($options)
+    /**
+     * @param array{title: string, short_content: string, content: string, author_name: string} $options
+     */
+    public static function createNews(array $options): int
     {
-        // Соединение с БД
         $db = Db::getConnection();
+        $result = $db->prepare(
+            'INSERT INTO news (title, short_content, content, author_name)'
+            . ' VALUES (:title, :short_content, :content, :author_name)',
+        );
+        $result->execute($options);
 
-        // Текст запроса к БД
-        $sql = 'INSERT INTO news '
-            . '(title, short_content, content, author_name)'
-            . 'VALUES '
-            . '(:title, :short_content, :content, :author_name)';
-
-        // Получение и возврат результатов. Используется подготовленный запрос
-        $result = $db->prepare($sql);
-        $result->bindParam(':title', $options['title'], PDO::PARAM_STR);
-        $result->bindParam(':short_content', $options['short_content'], PDO::PARAM_STR);
-        $result->bindParam(':content', $options['content'], PDO::PARAM_STR);
-        $result->bindParam(':author_name', $options['author_name'], PDO::PARAM_STR);
-        if ($result->execute()) {
-            // Если запрос выполенен успешно, возвращаем id добавленной записи
-            return $db->lastInsertId();
-        }
-        // Иначе возвращаем 0
-        return 0;
+        return (int) $db->lastInsertId();
     }
 
-    public static function deleteNewsById($id)
+    public static function deleteNewsById(int $id): void
     {
-        // Соединение с БД
         $db = Db::getConnection();
-
-        // Текст запроса к БД
-        $sql = 'DELETE FROM news WHERE id = :id';
-
-        // Получение и возврат результатов. Используется подготовленный запрос
-        $result = $db->prepare($sql);
-        $result->bindParam(':id', $id, PDO::PARAM_INT);
-        return $result->execute();
+        $result = $db->prepare('DELETE FROM news WHERE id = :id');
+        $result->bindValue(':id', $id, PDO::PARAM_INT);
+        $result->execute();
     }
-
 }
