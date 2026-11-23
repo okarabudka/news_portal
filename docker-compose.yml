@@ -1,0 +1,43 @@
+services:
+  app:
+    build: ./docker
+    command: php -S 0.0.0.0:8080 -t /app docker/router.php
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+    volumes:
+      - ./:/app
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-news_portal}
+      DB_USER: ${DB_USER:-news_portal}
+      DB_PASSWORD: ${DB_PASSWORD:-news_portal}
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/news/index') === false ? 1 : 0);"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: ${DB_NAME:-news_portal}
+      MARIADB_USER: ${DB_USER:-news_portal}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-news_portal}
+    healthcheck:
+      # Fails while the init scripts run without networking, so healthy means schema and seed are loaded.
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
+
+volumes:
+  db-data:
