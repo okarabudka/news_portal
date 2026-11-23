@@ -4,9 +4,9 @@
     <title>News Portal</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="/web/styles/layout.css" rel="stylesheet" type="text/css" media="all">
+    <link href="/styles/layout.css" rel="stylesheet" type="text/css" media="all">
 </head>
-<body id="top" class="bgded fixed" style="background-image:url('/web/images/background/1.png');">
+<body id="top" class="bgded fixed" style="background-image:url('/images/background/1.png');">
 <div class="wrapper row0">
     <header id="header" class="clear">
         <div id="logo">

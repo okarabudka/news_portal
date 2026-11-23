@@ -18,8 +18,12 @@ expect '/news/index?page=1' 'City library opens a new reading hall'
 expect /news/view/1 'Great news, the old hall was always full'
 expect /news/create/new 'name="title"'
 
-status=$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/no/such/page")
-[ "$status" = 404 ] || fail "unknown page returns $status, expected 404"
+expect /styles/layout.css '#header'
+
+for path in /no/such/page /.env /database/seed.sql /composer.json; do
+    status=$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL$path")
+    [ "$status" = 404 ] || fail "$path returns $status, expected 404"
+done
 
 marker="Smoke comment $(date +%s%N)"
 status=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -d name=Smoke -d email=smoke@example.com -d url= \
