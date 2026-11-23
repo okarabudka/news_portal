@@ -1,39 +1,25 @@
-<?php
-/**
- * Created by PhpStorm.
- * User: User
- * Date: 12.02.2017
- * Time: 17:39
- */
-?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Illusion</title>
+    <title>News Portal</title>
     <meta charset="utf-8">
-    <link href="../../web/styles/layout.css" rel="stylesheet" type="text/css" media="all">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="/web/styles/layout.css" rel="stylesheet" type="text/css" media="all">
 </head>
-<body id="top" class="bgded fixed" style="background-image:url('../../web/images/background/1.png');">
+<body id="top" class="bgded fixed" style="background-image:url('/web/images/background/1.png');">
 <div class="wrapper row0">
     <header id="header" class="clear">
-        <!-- ################################################################################################ -->
         <div id="logo">
-            <h1><a href="/news/index">News Portal</a></h1>
-            <p>Тестовый новостной портал.</p>
+            <h1><a href="/">News Portal</a></h1>
+            <p>Local news and comments.</p>
         </div>
-        <!-- ################################################################################################ -->
     </header>
 </div>
 <div class="wrapper row1">
     <nav id="mainav" class="clear">
-        <!-- ################################################################################################ -->
         <ul class="clear">
-            <li class="active"><a href="/news/index">Home</a></li>
-            <li><a  href="/news/create/new">Добавить новость</a></li>
-            <li><a  href="#">About Us</a></li>
-            <li><a href="#">Contacts</a></li>
-            <li><a href="#">Login</a></li>
+            <li class="active"><a href="/">Home</a></li>
+            <li><a href="/news/create/new">Add news</a></li>
         </ul>
-        <!-- ################################################################################################ -->
     </nav>
 </div>

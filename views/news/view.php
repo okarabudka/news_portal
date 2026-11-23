@@ -1,17 +1,17 @@
-<?php include ROOT . '/views/layouts/header.php'; ?><!-- //подключаем header-->
+<?php include ROOT . '/views/layouts/header.php'; ?>
 
 <div class="wrapper row3">
     <main id="container" class="clear">
         <!-- container body -->
         <!-- ########################################################################################## -->
 
-        <h1><?= e($newsItem['title']) ?></a></h1>
+        <h1><?= e($newsItem['title']) ?></h1>
         <p><?= e($newsItem['author_name']) ?></p>
         <span><?= e($newsItem['date']) ?></span>
         <p><?= nl2br(e($newsItem['content'])) ?></p>
 
         <div id="comments" >
-            <h2>Комментарии:</h2>
+            <h2>Comments</h2>
             <ul>
 
 <?php if(!empty($commentsList)): ?>
@@ -21,7 +21,7 @@
                     <article>
                         <header>
                             <address>
-                                Аффтор: <span><?= e($comment['author']) ?></span>
+                                By <span><?= e($comment['author']) ?></span>
                             </address>
                             <time><?= e($comment['date']) ?></time>
                         </header>
@@ -38,7 +38,7 @@
                     <article>
                         <header>
                             <address>
-                                <h2>Комментариев пока что нет. Будь первым!</h2>
+                                <h2>No comments yet. Be the first!</h2>
                             </address>
                         </header>
                     </article>
@@ -47,14 +47,14 @@
 <?php endif; ?>
 
             </ul>
-            <h2>Write A Comment</h2>
+            <h2>Write a comment</h2>
             <form action="#" method="post">
                 <div class="one_third first">
                     <label for="name">Name <span>*</span></label>
                     <input type="text" name="name" id="name" value="" size="22">
                 </div>
                 <div class="one_third">
-                    <label for="email">Mail <span>*</span></label>
+                    <label for="email">Email <span>*</span></label>
                     <input type="text" name="email" id="email" value="" size="22">
                 </div>
                 <div class="one_third">
@@ -66,7 +66,7 @@
                     <textarea name="comment" id="comment" cols="25" rows="10"></textarea>
                 </div>
                 <div>
-                    <input name="submit" type="submit" value="Опубликовать коммент">
+                    <input name="submit" type="submit" value="Post comment">
                     &nbsp;
 <!--                    <input name="reset" type="reset" value="Reset Form">-->
                 </div>
@@ -78,4 +78,4 @@
     </main>
 </div>
 
-<?php include ROOT . '/views/layouts/footer.php'; ?><!-- //подключаем footer-->
+<?php include ROOT . '/views/layouts/footer.php'; ?>

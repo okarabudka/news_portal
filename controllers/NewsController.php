@@ -44,11 +44,11 @@ class NewsController
 
                 // При необходимости можно валидировать значения нужным образом
                 if (!isset($options['author']) || empty($options['author'])) {
-                    $errors[] = 'Введите имя';
+                    $errors[] = 'Enter your name.';
                 }
 
                 if (!isset($options['author_mail']) || empty($options['author_mail'])) {
-                    $errors[] = 'Введите email';
+                    $errors[] = 'Enter your email.';
                 }
 
                 if ($errors == false) {
@@ -85,19 +85,19 @@ class NewsController
 
             // При необходимости можно валидировать значения нужным образом
             if (!isset($options['title']) || empty($options['title'])) {
-                $errors[] = 'Заполните поле Заголовок';
+                $errors[] = 'Enter a title.';
             }
 
             if (!isset($options['short_content']) || empty($options['short_content'])) {
-                $errors[] = 'Заполните краткое описание';
+                $errors[] = 'Enter a summary.';
             }
 
             if (!isset($options['content']) || empty($options['content'])) {
-                $errors[] = 'Заполните основной контент';
+                $errors[] = 'Enter the text.';
             }
 
             if (!isset($options['author_name']) || empty($options['author_name'])) {
-                $errors[] = 'Заполните поле имя';
+                $errors[] = 'Enter the author name.';
             }
 
             if ($errors == false) {

@@ -1,4 +1,4 @@
-<?php include ROOT . '/views/layouts/header.php'; ?><!-- //подключаем header-->
+<?php include ROOT . '/views/layouts/header.php'; ?>
 
 <div class="wrapper row3">
     <main id="container" class="clear">
@@ -6,13 +6,13 @@
         <!-- ########################################################################################## -->
 
         <div id="comments" >
-            <h4>Удалить новость #<?= e($id) ?></h4>
+            <h4>Delete news #<?= e($id) ?></h4>
 
 
-            <p>Вы действительно хотите удалить эту новость?</p>
+            <p>Do you really want to delete this news item and its comments?</p>
 
             <form method="post">
-                <input type="submit" name="submit" value="Удалить" />
+                <input type="submit" name="submit" value="Delete" />
             </form>
         </div>
         <!-- ########################################################################################## -->
@@ -21,4 +21,4 @@
     </main>
 </div>
 
-<?php include ROOT . '/views/layouts/footer.php'; ?><!-- //подключаем footer-->
+<?php include ROOT . '/views/layouts/footer.php'; ?>

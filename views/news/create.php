@@ -1,4 +1,4 @@
-<?php include ROOT . '/views/layouts/header.php'; ?><!-- //подключаем header-->
+<?php include ROOT . '/views/layouts/header.php'; ?>
 
 <div class="wrapper row3">
     <main id="container" class="clear">
@@ -6,7 +6,7 @@
         <!-- ########################################################################################## -->
 
         <div id="comments" >
-            <h2>Создайте новость:</h2>
+            <h2>Add news</h2>
 
             <?php if (isset($errors) && is_array($errors)): ?>
                 <ul>
@@ -18,23 +18,23 @@
 
             <form action="#" method="post">
                 <div class="one_third first">
-                    <label for="author_name">Имя <span>*</span></label>
+                    <label for="author_name">Author <span>*</span></label>
                     <input type="text" name="author_name" id="author_name" value="" size="22">
                 </div>
                 <div class="one_third">
-                    <label for="title">Заголовок <span>*</span></label>
+                    <label for="title">Title <span>*</span></label>
                     <input type="text" name="title" id="title" value="" size="22">
                 </div>
                 <div class="one_third">
-                    <label for="short_content">Краткое описание</label>
+                    <label for="short_content">Summary <span>*</span></label>
                     <input type="text" name="short_content" id="short_content" value="" size="22">
                 </div>
                 <div class="block clear">
-                    <label for="content">Текст новости</label>
+                    <label for="content">Text <span>*</span></label>
                     <textarea name="content" id="content" cols="25" rows="10"></textarea>
                 </div>
                 <div>
-                    <input name="submit" type="submit" value="Опубликовать новость">
+                    <input name="submit" type="submit" value="Publish">
                     &nbsp;
                     <!--                    <input name="reset" type="reset" value="Reset Form">-->
                 </div>
@@ -46,4 +46,4 @@
     </main>
 </div>
 
-<?php include ROOT . '/views/layouts/footer.php'; ?><!-- //подключаем footer-->
+<?php include ROOT . '/views/layouts/footer.php'; ?>

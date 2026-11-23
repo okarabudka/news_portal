@@ -1,10 +1,10 @@
-<?php include ROOT . '/views/layouts/header.php'; ?><!-- //подключаем header-->
+<?php include ROOT . '/views/layouts/header.php'; ?>
 
 <div class="wrapper row3">
     <main id="container" class="clear">
         <!-- container body -->
         <!-- ########################################################################################## -->
-        <?php foreach($news as $newsItem): ?><!--  // проходимся в цикле по массиву елементов-->
+        <?php foreach($news as $newsItem): ?>
 
             <div id="comments">
             <ul>
@@ -13,15 +13,15 @@
                         <header>
                             <address>
                                 <h1><a href="/news/view/<?= e($newsItem['id']) ?>"><?= e($newsItem['title']) ?></a></h1>
-                                Аффтор: <a href="#"><?= e($newsItem['author_name']) ?></a>
+                                By <a href="#"><?= e($newsItem['author_name']) ?></a>
                             </address>
                             <time ><?= e($newsItem['date']) ?></time>
                         </header>
                         <div class="comcont">
                             <p><?= e($newsItem['short_content']) ?></p>
                         </div>
-                        <p class="nospace"><a href="/news/view/<?= e($newsItem['id']) ?>">Читать далее &raquo;</a></p>
-                        <p class="nospace"><a href="/news/delete/<?= e($newsItem['id']) ?>">Удалить новость</a></p>
+                        <p class="nospace"><a href="/news/view/<?= e($newsItem['id']) ?>">Read more &raquo;</a></p>
+                        <p class="nospace"><a href="/news/delete/<?= e($newsItem['id']) ?>">Delete</a></p>
                     </article>
                 </li>
             </ul>
@@ -33,6 +33,5 @@
         <div class="clear"></div>
     </main>
 </div>
-</div>
 
-<?php include ROOT . '/views/layouts/footer.php'; ?><!-- //подключаем footer-->
+<?php include ROOT . '/views/layouts/footer.php'; ?>
