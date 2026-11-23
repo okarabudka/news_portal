@@ -2,6 +2,8 @@
 /**
  * @var string $title
  * @var string $content already escaped HTML of the page
+ * @var Okarabudka\NewsPortal\Security\AdminAuth $auth
+ * @var Okarabudka\NewsPortal\Security\CsrfToken $csrf
  */
 ?>
 <!DOCTYPE html>
@@ -25,7 +27,17 @@
     <nav id="mainav" class="clear">
         <ul class="clear">
             <li class="active"><a href="/">Home</a></li>
+<?php if ($auth->isAdmin()): ?>
             <li><a href="/news/create/new">Add news</a></li>
+            <li>
+                <form action="/logout" method="post" class="inline-form">
+                    <input type="hidden" name="<?= Okarabudka\NewsPortal\Security\CsrfToken::FIELD ?>" value="<?= e($csrf->value()) ?>">
+                    <button type="submit" class="link-button">Log out</button>
+                </form>
+            </li>
+<?php else: ?>
+            <li><a href="/login">Admin login</a></li>
+<?php endif; ?>
         </ul>
     </nav>
 </div>

@@ -222,3 +222,5 @@ table a, #comments a{background-color:inherit;}
 /* Form validation
 ---------------------------------------------------------------------------------------------------------------*/
 .form-error{margin:5px 0 0; color:#C0392B; font-weight:bold;}
+.inline-form{display:inline; margin:0;}
+.link-button{margin:0; padding:0; border:none; background:none; color:inherit; font:inherit; text-decoration:underline; cursor:pointer;}

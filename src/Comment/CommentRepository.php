@@ -30,6 +30,25 @@ final readonly class CommentRepository
         return array_map(Comment::fromRow(...), $rows);
     }
 
+    public function find(int $id): ?Comment
+    {
+        $statement = $this->db->prepare('SELECT id, post_id, author, comment_text, date FROM comments WHERE id = :id');
+        $statement->bindValue(':id', $id, PDO::PARAM_INT);
+        $statement->execute();
+
+        /** @var CommentRow|false $row */
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $row === false ? null : Comment::fromRow($row);
+    }
+
+    public function delete(int $id): void
+    {
+        $statement = $this->db->prepare('DELETE FROM comments WHERE id = :id');
+        $statement->bindValue(':id', $id, PDO::PARAM_INT);
+        $statement->execute();
+    }
+
     public function add(int $newsId, CommentForm $form): int
     {
         $this->db->prepare(

@@ -5,6 +5,7 @@
  * @var Okarabudka\NewsPortal\Comment\CommentForm $form
  * @var array<string, string> $errors
  * @var Okarabudka\NewsPortal\Security\CsrfToken $csrf
+ * @var Okarabudka\NewsPortal\Security\AdminAuth $auth
  */
 ?>
         <article>
@@ -27,6 +28,12 @@
                         <div class="comcont">
                             <p><?= nl2br(e($comment->text)) ?></p>
                         </div>
+<?php if ($auth->isAdmin()): ?>
+                        <form action="/comments/<?= $comment->id ?>/delete" method="post">
+                            <input type="hidden" name="<?= Okarabudka\NewsPortal\Security\CsrfToken::FIELD ?>" value="<?= e($csrf->value()) ?>">
+                            <button type="submit" class="link-button">Delete comment</button>
+                        </form>
+<?php endif; ?>
                     </article>
                 </li>
 <?php endforeach; ?>

@@ -65,4 +65,39 @@ status=$(curl -s -o /dev/null -w '%{http_code}' -d name=Forged -d email=forged@e
 body=$(curl -fsS "$BASE_URL/news/view/1") || fail 'GET /news/view/1'
 if grep -qF "Forged $marker" <<<"$body"; then fail 'forged comment was saved'; fi
 
+# Admin-only actions: guests are sent to the login page or refused, and nothing is deleted.
+status=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE_URL/news/create/new")
+[ "$status" = "303 $BASE_URL/login" ] || fail "guest opening the create form got '$status', expected a redirect to /login"
+result=$(submit /news/delete/1 -d _csrf="$token")
+[ "$(tail -n1 <<<"$result")" = '403 ' ] || fail 'guest could delete news'
+expect /news/view/1 'City library opens a new reading hall'
+
+result=$(submit /login -d _csrf="$token" -d username="${ADMIN_USERNAME:-admin}" -d password=wrong)
+[ "$(tail -n1 <<<"$result")" = '401 ' ] || fail 'wrong password was accepted'
+
+if [ -z "${ADMIN_PASSWORD:-}" ]; then
+    echo "Smoke test passed without admin checks (ADMIN_PASSWORD not set): $BASE_URL"
+    exit 0
+fi
+
+result=$(submit /login -d _csrf="$token" -d username="${ADMIN_USERNAME:-admin}" -d password="$ADMIN_PASSWORD")
+[ "$(tail -n1 <<<"$result")" = "303 $BASE_URL/" ] || fail 'admin login failed'
+token=$(csrf /news/create/new)
+
+result=$(submit /news/create/new -d _csrf="$token" -d author_name=Smoke --data-urlencode "title=News $marker" \
+    -d short_content=Summary -d content=Text)
+article=$(tail -n1 <<<"$result" | sed -n 's#^303 \(.*\)$#\1#p')
+[ -n "$article" ] || fail 'admin could not create news'
+expect "${article#"$BASE_URL"}" "News $marker"
+
+comment_id=$(curl -fsS -b "$JAR" "$BASE_URL/news/view/1" | grep -o '/comments/[0-9]*/delete' | tail -n1 | tr -dc 0-9)
+[ -n "$comment_id" ] || fail 'admin sees no delete button for comments'
+result=$(submit "/comments/$comment_id/delete" -d _csrf="$token")
+[ "$(tail -n1 <<<"$result")" = "303 $BASE_URL/news/view/1#comments" ] || fail 'admin could not delete a comment'
+
+result=$(submit "/news/delete/${article##*/}" -d _csrf="$token")
+[ "$(tail -n1 <<<"$result")" = "303 $BASE_URL/" ] || fail 'admin could not delete news'
+status=$(curl -s -o /dev/null -w '%{http_code}' "$article")
+[ "$status" = 404 ] || fail 'deleted news is still shown'
+
 echo "Smoke test passed: $BASE_URL"

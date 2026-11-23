@@ -37,4 +37,4 @@ install: ## Install Composer dependencies
 	$(RUN) composer install --no-interaction --no-progress
 
 smoke: ## Run the HTTP smoke test against the running stack
-	HTTP_PORT=$$(sed -n 's/^HTTP_PORT=//p' .env) tests/smoke.sh
+	set -a && . ./.env && set +a && tests/smoke.sh

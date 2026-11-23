@@ -1,5 +1,8 @@
 <?php
-/** @var list<Okarabudka\NewsPortal\News\News> $news */
+/**
+ * @var list<Okarabudka\NewsPortal\News\News> $news
+ * @var Okarabudka\NewsPortal\Security\AdminAuth $auth
+ */
 ?>
         <div id="comments">
             <ul>
@@ -17,7 +20,9 @@
                             <p><?= e($newsItem->summary) ?></p>
                         </div>
                         <p class="nospace"><a href="/news/view/<?= $newsItem->id ?>">Read more &raquo;</a></p>
+<?php if ($auth->isAdmin()): ?>
                         <p class="nospace"><a href="/news/delete/<?= $newsItem->id ?>">Delete</a></p>
+<?php endif; ?>
                     </article>
                 </li>
 <?php endforeach; ?>

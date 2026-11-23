@@ -11,6 +11,9 @@ services:
       DB_NAME: ${DB_NAME:-news_portal}
       DB_USER: ${DB_USER:-news_portal}
       DB_PASSWORD: ${DB_PASSWORD:-news_portal}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      # Empty disables the login.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/') === false ? 1 : 0);"]
       interval: 2s

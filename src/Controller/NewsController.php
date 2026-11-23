@@ -58,6 +58,18 @@ final readonly class NewsController
         return Response::redirect("/news/view/$id#comments");
     }
 
+    public function deleteComment(int $commentId): Response
+    {
+        $comment = $this->comments->find($commentId);
+        if ($comment === null) {
+            return $this->notFound();
+        }
+
+        $this->comments->delete($commentId);
+
+        return Response::redirect("/news/view/{$comment->newsId}#comments");
+    }
+
     public function createForm(): Response
     {
         return $this->renderCreateForm(new NewsForm(), []);

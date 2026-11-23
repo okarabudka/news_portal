@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Okarabudka\NewsPortal;
 
+use Closure;
 use Okarabudka\NewsPortal\Comment\CommentRepository;
+use Okarabudka\NewsPortal\Controller\AuthController;
 use Okarabudka\NewsPortal\Controller\NewsController;
 use Okarabudka\NewsPortal\Http\Request;
 use Okarabudka\NewsPortal\Http\Response;
 use Okarabudka\NewsPortal\Http\Router;
 use Okarabudka\NewsPortal\News\NewsRepository;
+use Okarabudka\NewsPortal\Security\AdminAuth;
 use Okarabudka\NewsPortal\Security\CsrfToken;
 use Okarabudka\NewsPortal\Session\Session;
 use Okarabudka\NewsPortal\View\View;
@@ -25,21 +28,28 @@ final readonly class Kernel
     private View $view;
     private CsrfToken $csrf;
 
-    public function __construct(PDO $db, Session $session)
+    public function __construct(PDO $db, Session $session, AdminAuth $auth)
     {
         $this->csrf = new CsrfToken($session);
-        $this->view = new View(dirname(__DIR__) . '/views', ['csrf' => $this->csrf]);
+        $this->view = new View(dirname(__DIR__) . '/views', ['csrf' => $this->csrf, 'auth' => $auth]);
         $news = new NewsController(new NewsRepository($db), new CommentRepository($db), $this->view);
+        $login = new AuthController($auth, $this->view);
 
         $router = new Router();
         $router->get('/', static fn(): Response => $news->index());
         $router->get('/news/index', static fn(): Response => $news->index());
         $router->get('/news/view/{id}', static fn(Request $r, array $p): Response => $news->show((int) $p['id']));
         $router->post('/news/view/{id}', static fn(Request $r, array $p): Response => $news->addComment($r, (int) $p['id']));
-        $router->get('/news/create/new', static fn(): Response => $news->createForm());
-        $router->post('/news/create/new', static fn(Request $r): Response => $news->create($r));
-        $router->get('/news/delete/{id}', static fn(Request $r, array $p): Response => $news->deleteForm((int) $p['id']));
-        $router->post('/news/delete/{id}', static fn(Request $r, array $p): Response => $news->delete((int) $p['id']));
+
+        $router->get('/login', static fn(): Response => $login->loginForm());
+        $router->post('/login', static fn(Request $r): Response => $login->login($r));
+        $router->post('/logout', static fn(): Response => $login->logout());
+
+        $router->get('/news/create/new', $this->adminOnly($auth, static fn(): Response => $news->createForm()));
+        $router->post('/news/create/new', $this->adminOnly($auth, static fn(Request $r): Response => $news->create($r)));
+        $router->get('/news/delete/{id}', $this->adminOnly($auth, static fn(Request $r, array $p): Response => $news->deleteForm((int) $p['id'])));
+        $router->post('/news/delete/{id}', $this->adminOnly($auth, static fn(Request $r, array $p): Response => $news->delete((int) $p['id'])));
+        $router->post('/comments/{id}/delete', $this->adminOnly($auth, static fn(Request $r, array $p): Response => $news->deleteComment((int) $p['id'])));
         $this->router = $router;
     }
 
@@ -61,5 +71,27 @@ final readonly class Kernel
 
             return new Response('Something went wrong. Please try again later.', 500, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
+    }
+
+    /**
+     * Guests are sent to the login page; a POST without login is refused, so nothing changes.
+     *
+     * @param Closure(Request, array<string, string>): Response $handler
+     *
+     * @return Closure(Request, array<string, string>): Response
+     */
+    private function adminOnly(AdminAuth $auth, Closure $handler): Closure
+    {
+        $view = $this->view;
+
+        return static function (Request $request, array $params) use ($auth, $handler, $view): Response {
+            if ($auth->isAdmin()) {
+                return $handler($request, $params);
+            }
+
+            return $request->method === 'GET'
+                ? Response::redirect('/login')
+                : new Response($view->render('error', ['message' => 'Only the administrator can do this.'], 'Forbidden'), 403);
+        };
     }
 }
