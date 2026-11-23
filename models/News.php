@@ -19,7 +19,9 @@ class News
         if ($id) {
 
             $db = Db::getConnection();
-            $result = $db->query('SELECT * FROM news WHERE id=' . $id);
+            $result = $db->prepare('SELECT * FROM news WHERE id = :id');
+            $result->bindParam(':id', $id, PDO::PARAM_INT);
+            $result->execute();
 
             $result->setFetchMode(PDO::FETCH_ASSOC);
 
