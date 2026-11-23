@@ -85,6 +85,7 @@ final readonly class Kernel
         $view = $this->view;
 
         return static function (Request $request, array $params) use ($auth, $handler, $view): Response {
+            /** @var array<string, string> $params the Router passes named placeholder values */
             if ($auth->isAdmin()) {
                 return $handler($request, $params);
             }
