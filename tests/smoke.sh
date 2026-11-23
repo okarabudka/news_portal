@@ -32,8 +32,15 @@ status=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -d name=Smoke -
 expect /news/view/1 "$marker"
 
 # Stored XSS: markup in a comment must come back escaped.
-status=$(curl -sS -o /dev/null -w '%{http_code}' -d name=Smoke -d email=smoke@example.com -d url= \
-    --data-urlencode "comment=<script>alert('$marker')</script>" -d submit=1 "$BASE_URL/news/view/1") || fail 'POST comment'
+curl -sS -o /dev/null -d name=Smoke -d email=smoke@example.com -d url= \
+    --data-urlencode "comment=<script>alert('$marker')</script>" "$BASE_URL/news/view/1" || fail 'POST comment'
 expect /news/view/1 "&lt;script&gt;alert(&#039;$marker&#039;)&lt;/script&gt;"
+
+# An invalid comment is not saved; the form comes back with the error and the typed values.
+body=$(curl -sS -w '\n%{http_code}' -d name=Smoke -d email=not-an-email -d url= \
+    --data-urlencode "comment=Invalid $marker" "$BASE_URL/news/view/1") || fail 'POST invalid comment'
+[ "$(tail -n1 <<<"$body")" = 422 ] || fail 'invalid comment is not answered with 422'
+grep -qF 'Enter a valid email address.' <<<"$body" || fail 'validation error is not shown'
+grep -qF "Invalid $marker</textarea>" <<<"$body" || fail 'typed comment is not kept'
 
 echo "Smoke test passed: $BASE_URL"

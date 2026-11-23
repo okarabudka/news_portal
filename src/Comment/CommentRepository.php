@@ -30,15 +30,18 @@ final readonly class CommentRepository
         return array_map(Comment::fromRow(...), $rows);
     }
 
-    /**
-     * @param array{author: string, author_mail: string, author_website: string, comment_text: string} $fields
-     */
-    public function add(int $newsId, array $fields): int
+    public function add(int $newsId, CommentForm $form): int
     {
         $this->db->prepare(
             'INSERT INTO comments (post_id, comment_text, author, author_mail, author_website)'
             . ' VALUES (:post_id, :comment_text, :author, :author_mail, :author_website)',
-        )->execute($fields + ['post_id' => $newsId]);
+        )->execute([
+            'post_id' => $newsId,
+            'comment_text' => $form->text,
+            'author' => $form->name,
+            'author_mail' => $form->email,
+            'author_website' => $form->website,
+        ]);
 
         return (int) $this->db->lastInsertId();
     }

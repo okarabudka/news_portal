@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Okarabudka\NewsPortal\Controller;
 
+use Okarabudka\NewsPortal\Comment\CommentForm;
 use Okarabudka\NewsPortal\Comment\CommentRepository;
 use Okarabudka\NewsPortal\Http\Request;
 use Okarabudka\NewsPortal\Http\Response;
 use Okarabudka\NewsPortal\News\News;
+use Okarabudka\NewsPortal\News\NewsForm;
 use Okarabudka\NewsPortal\News\NewsRepository;
 use Okarabudka\NewsPortal\View\View;
 
@@ -35,7 +37,7 @@ final readonly class NewsController
             return $this->notFound();
         }
 
-        return $this->renderArticle($newsItem);
+        return $this->renderArticle($newsItem, new CommentForm(), []);
     }
 
     public function addComment(Request $request, int $id): Response
@@ -45,63 +47,31 @@ final readonly class NewsController
             return $this->notFound();
         }
 
-        $fields = [
-            'author' => $request->post('name'),
-            'author_mail' => $request->post('email'),
-            'author_website' => $request->post('url'),
-            'comment_text' => $request->post('comment'),
-        ];
-
-        $errors = [];
-        if ($fields['author'] === '') {
-            $errors[] = 'Enter your name.';
-        }
-        if ($fields['author_mail'] === '') {
-            $errors[] = 'Enter your email.';
-        }
-
+        $form = CommentForm::fromRequest($request);
+        $errors = $form->validate();
         if ($errors !== []) {
-            return $this->renderArticle($newsItem, 422);
+            return $this->renderArticle($newsItem, $form, $errors, 422);
         }
 
-        $this->comments->add($id, $fields);
+        $this->comments->add($id, $form);
 
         return Response::redirect("/news/view/$id#comments");
     }
 
     public function createForm(): Response
     {
-        return new Response($this->view->render('news/create', ['errors' => []], 'Add news'));
+        return $this->renderCreateForm(new NewsForm(), []);
     }
 
     public function create(Request $request): Response
     {
-        $fields = [
-            'title' => $request->post('title'),
-            'short_content' => $request->post('short_content'),
-            'content' => $request->post('content'),
-            'author_name' => $request->post('author_name'),
-        ];
-
-        $errors = [];
-        if ($fields['title'] === '') {
-            $errors[] = 'Enter a title.';
-        }
-        if ($fields['short_content'] === '') {
-            $errors[] = 'Enter a summary.';
-        }
-        if ($fields['content'] === '') {
-            $errors[] = 'Enter the text.';
-        }
-        if ($fields['author_name'] === '') {
-            $errors[] = 'Enter the author name.';
-        }
-
+        $form = NewsForm::fromRequest($request);
+        $errors = $form->validate();
         if ($errors !== []) {
-            return new Response($this->view->render('news/create', ['errors' => $errors], 'Add news'), 422);
+            return $this->renderCreateForm($form, $errors, 422);
         }
 
-        $id = $this->news->add($fields);
+        $id = $this->news->add($form);
 
         return Response::redirect("/news/view/$id");
     }
@@ -123,12 +93,25 @@ final readonly class NewsController
         return Response::redirect('/');
     }
 
-    private function renderArticle(News $newsItem, int $status = 200): Response
+    /**
+     * @param array<string, string> $errors
+     */
+    private function renderArticle(News $newsItem, CommentForm $form, array $errors, int $status = 200): Response
     {
         return new Response($this->view->render('news/show', [
             'newsItem' => $newsItem,
             'comments' => $this->comments->forNews($newsItem->id),
+            'form' => $form,
+            'errors' => $errors,
         ], $newsItem->title), $status);
+    }
+
+    /**
+     * @param array<string, string> $errors
+     */
+    private function renderCreateForm(NewsForm $form, array $errors, int $status = 200): Response
+    {
+        return new Response($this->view->render('news/create', ['form' => $form, 'errors' => $errors], 'Add news'), $status);
     }
 
     private function notFound(): Response

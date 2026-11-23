@@ -42,15 +42,17 @@ final readonly class NewsRepository
         return $row === false ? null : News::fromRow($row);
     }
 
-    /**
-     * @param array{title: string, short_content: string, content: string, author_name: string} $fields
-     */
-    public function add(array $fields): int
+    public function add(NewsForm $form): int
     {
         $this->db->prepare(
             'INSERT INTO news (title, short_content, content, author_name)'
             . ' VALUES (:title, :short_content, :content, :author_name)',
-        )->execute($fields);
+        )->execute([
+            'title' => $form->title,
+            'short_content' => $form->summary,
+            'content' => $form->content,
+            'author_name' => $form->authorName,
+        ]);
 
         return (int) $this->db->lastInsertId();
     }
