@@ -7,6 +7,11 @@
  * Time: 22:53
  */
 
+namespace Okarabudka\NewsPortal\Model;
+
+use Okarabudka\NewsPortal\Core\Db;
+use PDO;
+
 class News
 {
 

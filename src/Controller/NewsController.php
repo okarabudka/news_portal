@@ -7,8 +7,10 @@
  * Time: 18:05
  */
 
-include_once ROOT . '/models/News.php';
-include_once ROOT . '/models/Comments.php';
+namespace Okarabudka\NewsPortal\Controller;
+
+use Okarabudka\NewsPortal\Model\Comments;
+use Okarabudka\NewsPortal\Model\News;
 
 class NewsController
 {

@@ -6,6 +6,11 @@
  * Date: 12.02.2017
  * Time: 18:14
  */
+namespace Okarabudka\NewsPortal\Model;
+
+use Okarabudka\NewsPortal\Core\Db;
+use PDO;
+
 class Comments
 {
 

@@ -1,0 +1,27 @@
+{
+    "name": "okarabudka/news_portal",
+    "type": "project",
+    "description": "A plain-PHP news portal from 2017, refactored step by step to current standards.",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Oleksandr Karabudka",
+            "email": "sanyakarabudka@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.5",
+        "ext-pdo": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Okarabudka\\NewsPortal\\": "src/"
+        },
+        "files": [
+            "src/functions.php"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

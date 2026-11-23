@@ -6,6 +6,8 @@
  * Time: 15:45
  */
 
+namespace Okarabudka\NewsPortal\Core;
+
 class Router
 {
     private $routes;
@@ -45,16 +47,9 @@ class Router
 
                 $segments = explode('/', $internalRoute);
 
-                $controllerName = ucfirst(array_shift($segments)). 'Controller';
+                $controllerName = 'Okarabudka\\NewsPortal\\Controller\\' . ucfirst(array_shift($segments)). 'Controller';
                 $actionName = 'action' .ucfirst(array_shift($segments));
                 $params = $segments; //массив данных включающий в себя дополнительные параметры получаемые из адресной строки
-
-//                Ищем и подключаем файл требуемого контроллера
-
-                $controllerFile = ROOT . '/controllers/' . $controllerName . '.php';
-                if(file_exists($controllerFile)) {
-                    include_once($controllerFile); //Если файл существуем то подключаем его однократно
-                }
 
 //                Создаем экземпляр класса-контроллера и вызываем соответствующий метод
 
