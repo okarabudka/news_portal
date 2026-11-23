@@ -22,9 +22,8 @@ class Router
 
     private function getURI()
     {
-        if (!empty($_SERVER['REQUEST_URI'])) {
-            return trim($_SERVER['REQUEST_URI'], '/');
-        }
+        // Only the path takes part in routing; a query string must not change the matched route.
+        return trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
     }
 
     public function run()
@@ -35,11 +34,12 @@ class Router
 
         foreach($this->routes as $uri_pattern => $path){
 
-            if(preg_match("~$uri_pattern~", $uri)){
+            // Anchored: the empty home pattern used to match every URI.
+            if(preg_match("~^$uri_pattern$~", $uri)){
 
 //              Извлекаем внутренние параметры из маршрута
 
-                $internalRoute = preg_replace('~$uri_pattern~', $path, $uri);
+                $internalRoute = preg_replace("~^$uri_pattern$~", $path, $uri);
 
 //                Определяем какой экшн и контроллер должен быть вызван
 
@@ -64,11 +64,14 @@ class Router
 //                Осуществляем проверку. Если метод класса уже вызван уже используется, то тогда мы выходим из цикла
 
                 if($method != null){
-                    break;
+                    return;
                 }
 
             }
         }
+
+        http_response_code(404);
+        echo 'Page not found';
     }
 
 }

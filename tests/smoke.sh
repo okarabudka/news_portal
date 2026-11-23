@@ -6,15 +6,24 @@ BASE_URL="${BASE_URL:-http://localhost:${HTTP_PORT:-8080}}"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-page() { curl -fsS "$BASE_URL$1" || fail "GET $1"; }
+# expect PATH TEXT: GET must succeed and the page must contain TEXT.
+expect() {
+    local body
+    body=$(curl -fsS "$BASE_URL$1") || fail "GET $1"
+    grep -qF -- "$2" <<<"$body" || fail "GET $1 does not contain: $2"
+}
 
-page /news/index | grep -q 'City library opens a new reading hall' || fail 'news list'
-page /news/view/1 | grep -q 'Great news, the old hall was always full' || fail 'article with comments'
-page /news/create/new | grep -q 'name="title"' || fail 'create form'
+expect / 'City library opens a new reading hall'
+expect '/news/index?page=1' 'City library opens a new reading hall'
+expect /news/view/1 'Great news, the old hall was always full'
+expect /news/create/new 'name="title"'
+
+status=$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/no/such/page")
+[ "$status" = 404 ] || fail "unknown page returns $status, expected 404"
 
 marker="Smoke comment $(date +%s%N)"
 curl -sS -o /dev/null -d name=Smoke -d email=smoke@example.com -d url= \
     --data-urlencode "comment=$marker" -d submit=1 "$BASE_URL/news/view/1" || fail 'POST comment'
-page /news/view/1 | grep -q "$marker" || fail 'posted comment is shown'
+expect /news/view/1 "$marker"
 
 echo "Smoke test passed: $BASE_URL"
