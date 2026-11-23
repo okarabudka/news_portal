@@ -5,28 +5,28 @@
         <!-- container body -->
         <!-- ########################################################################################## -->
 
-        <h1><?= e($newsItem['title']) ?></h1>
-        <p><?= e($newsItem['author_name']) ?></p>
-        <span><?= e($newsItem['date']) ?></span>
-        <p><?= nl2br(e($newsItem['content'])) ?></p>
+        <h1><?= e($newsItem->title) ?></h1>
+        <p><?= e($newsItem->authorName) ?></p>
+        <time datetime="<?= $newsItem->publishedAt->format('c') ?>"><?= $newsItem->publishedAt->format('j M Y, H:i') ?></time>
+        <p><?= nl2br(e($newsItem->content)) ?></p>
 
         <div id="comments" >
             <h2>Comments</h2>
             <ul>
 
-<?php if(!empty($commentsList)): ?>
+<?php if ($commentsList !== []): ?>
 
                 <?php foreach($commentsList as $comment): ?>
                 <li>
                     <article>
                         <header>
                             <address>
-                                By <span><?= e($comment['author']) ?></span>
+                                By <span><?= e($comment->author) ?></span>
                             </address>
-                            <time><?= e($comment['date']) ?></time>
+                            <time datetime="<?= $comment->postedAt->format('c') ?>"><?= $comment->postedAt->format('j M Y, H:i') ?></time>
                         </header>
                         <div class="comcont">
-                            <p><?= nl2br(e($comment['comment_text'])) ?></p>
+                            <p><?= nl2br(e($comment->text)) ?></p>
                         </div>
                     </article>
                 </li>

@@ -12,16 +12,16 @@
                     <article>
                         <header>
                             <address>
-                                <h1><a href="/news/view/<?= e($newsItem['id']) ?>"><?= e($newsItem['title']) ?></a></h1>
-                                By <a href="#"><?= e($newsItem['author_name']) ?></a>
+                                <h1><a href="/news/view/<?= e($newsItem->id) ?>"><?= e($newsItem->title) ?></a></h1>
+                                By <a href="#"><?= e($newsItem->authorName) ?></a>
                             </address>
-                            <time ><?= e($newsItem['date']) ?></time>
+                            <time datetime="<?= $newsItem->publishedAt->format('c') ?>"><?= $newsItem->publishedAt->format('j M Y, H:i') ?></time>
                         </header>
                         <div class="comcont">
-                            <p><?= e($newsItem['short_content']) ?></p>
+                            <p><?= e($newsItem->summary) ?></p>
                         </div>
-                        <p class="nospace"><a href="/news/view/<?= e($newsItem['id']) ?>">Read more &raquo;</a></p>
-                        <p class="nospace"><a href="/news/delete/<?= e($newsItem['id']) ?>">Delete</a></p>
+                        <p class="nospace"><a href="/news/view/<?= e($newsItem->id) ?>">Read more &raquo;</a></p>
+                        <p class="nospace"><a href="/news/delete/<?= e($newsItem->id) ?>">Delete</a></p>
                     </article>
                 </li>
             </ul>

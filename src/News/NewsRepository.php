@@ -6,35 +6,40 @@ namespace Okarabudka\NewsPortal\News;
 
 use PDO;
 
+/**
+ * @phpstan-import-type NewsRow from News
+ */
 final readonly class NewsRepository
 {
+    private const string COLUMNS = 'id, title, short_content, content, author_name, date';
+
     public function __construct(private PDO $db) {}
 
     /**
-     * @return list<array<string, mixed>>
+     * @return list<News>
      */
     public function latest(int $limit): array
     {
-        $statement = $this->db->prepare(
-            'SELECT id, title, date, author_name, short_content FROM news ORDER BY id ASC LIMIT :limit',
-        );
+        $statement = $this->db->prepare('SELECT ' . self::COLUMNS . ' FROM news ORDER BY id ASC LIMIT :limit');
         $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
         $statement->execute();
 
-        return $statement->fetchAll();
+        /** @var list<NewsRow> $rows */
+        $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(News::fromRow(...), $rows);
     }
 
-    /**
-     * @return array<string, mixed>|null
-     */
-    public function find(int $id): ?array
+    public function find(int $id): ?News
     {
-        $statement = $this->db->prepare('SELECT * FROM news WHERE id = :id');
+        $statement = $this->db->prepare('SELECT ' . self::COLUMNS . ' FROM news WHERE id = :id');
         $statement->bindValue(':id', $id, PDO::PARAM_INT);
         $statement->execute();
-        $row = $statement->fetch();
 
-        return $row === false ? null : $row;
+        /** @var NewsRow|false $row */
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $row === false ? null : News::fromRow($row);
     }
 
     /**

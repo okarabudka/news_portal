@@ -6,22 +6,28 @@ namespace Okarabudka\NewsPortal\Comment;
 
 use PDO;
 
+/**
+ * @phpstan-import-type CommentRow from Comment
+ */
 final readonly class CommentRepository
 {
     public function __construct(private PDO $db) {}
 
     /**
-     * @return list<array<string, mixed>>
+     * @return list<Comment>
      */
     public function forNews(int $newsId): array
     {
         $statement = $this->db->prepare(
-            'SELECT id, comment_text, author, date FROM comments WHERE post_id = :news_id ORDER BY id ASC',
+            'SELECT id, post_id, author, comment_text, date FROM comments WHERE post_id = :news_id ORDER BY id ASC',
         );
         $statement->bindValue(':news_id', $newsId, PDO::PARAM_INT);
         $statement->execute();
 
-        return $statement->fetchAll();
+        /** @var list<CommentRow> $rows */
+        $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(Comment::fromRow(...), $rows);
     }
 
     /**
