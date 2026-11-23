@@ -4,28 +4,35 @@ declare(strict_types=1);
 
 namespace Okarabudka\NewsPortal\Controller;
 
-use Okarabudka\NewsPortal\Model\Comments;
-use Okarabudka\NewsPortal\Model\News;
+use Okarabudka\NewsPortal\Comment\CommentRepository;
+use Okarabudka\NewsPortal\News\NewsRepository;
 
-class NewsController
+final readonly class NewsController
 {
+    private const int NEWS_PER_PAGE = 10;
+
+    public function __construct(
+        private NewsRepository $news,
+        private CommentRepository $comments,
+    ) {}
+
     public function actionIndex(): void
     {
-        $news = News::getAllNews();
+        $news = $this->news->latest(self::NEWS_PER_PAGE);
 
         require ROOT . '/views/news/index.php';
     }
 
     public function actionView(int $id): void
     {
-        $newsItem = News::getNewsItemByID($id);
+        $newsItem = $this->news->find($id);
         if ($newsItem === null) {
             $this->notFound();
 
             return;
         }
 
-        $commentsList = Comments::getCommentsList($id);
+        $commentsList = $this->comments->forNews($id);
         $errors = [];
 
         if (isset($_POST['submit'])) {
@@ -45,7 +52,7 @@ class NewsController
             }
 
             if ($errors === []) {
-                Comments::createComment($options, $id);
+                $this->comments->add($id, $options);
 
                 // Post/Redirect/Get: back to the article, so a reload does not post the comment twice.
                 header("Location: /news/view/$id#comments", true, 303);
@@ -85,7 +92,7 @@ class NewsController
             }
 
             if ($errors === []) {
-                $id = News::createNews($options);
+                $id = $this->news->add($options);
 
                 header("Location: /news/view/$id", true, 303);
                 exit;
@@ -98,7 +105,7 @@ class NewsController
     public function actionDelete(int $id): void
     {
         if (isset($_POST['submit'])) {
-            News::deleteNewsById($id);
+            $this->news->delete($id);
 
             header('Location: /', true, 303);
             exit;

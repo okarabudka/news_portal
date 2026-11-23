@@ -6,13 +6,14 @@ namespace Okarabudka\NewsPortal\Core;
 
 class Router
 {
-    /** @var array<string, string> */
-    private array $routes;
-
-    public function __construct()
-    {
-        $this->routes = include ROOT . '/config/routes.php';
-    }
+    /**
+     * @param array<string, string> $routes      URI pattern => controller/action/parameters
+     * @param array<string, object> $controllers controller name in the route => ready-made instance
+     */
+    public function __construct(
+        private readonly array $routes,
+        private readonly array $controllers,
+    ) {}
 
     private function getURI(): string
     {
@@ -30,12 +31,11 @@ class Router
                 $internalRoute = preg_replace("~^$uriPattern$~", $path, $uri);
                 $segments = explode('/', $internalRoute);
 
-                $controllerName = 'Okarabudka\\NewsPortal\\Controller\\' . ucfirst(array_shift($segments)) . 'Controller';
+                $controller = $this->controllers[array_shift($segments)];
                 $actionName = 'action' . ucfirst(array_shift($segments));
                 // Route parameters are numeric ids; strict types need them as int.
                 $params = array_map('intval', $segments);
 
-                $controller = new $controllerName();
                 $controller->$actionName(...$params);
 
                 return;
